@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pomodoro Timer</title>
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Segoe UI', sans-serif;
+    }
+
+    body {
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: linear-gradient(135deg, #0f0f0f, #1c1c1c);
+        color: white;
+    }
+
+    .container {
+        background: #111;
+        padding: 40px;
+        border-radius: 20px;
+        text-align: center;
+        width: 350px;
+        box-shadow: 0 0 40px rgba(255, 0, 80, 0.2);
+        position: relative;
+        overflow: hidden;
+    }
+
+    h1 {
+        margin-bottom: 20px;
+        font-weight: 600;
+        letter-spacing: 2px;
+        color: #ff4d6d;
+    }
+
+    .timer {
+        font-size: 60px;
+        margin: 20px 0;
+        font-weight: bold;
+        letter-spacing: 3px;
+        transition: transform 0.3s ease;
+    }
+
+    .timer.animate {
+        transform: scale(1.1);
+    }
+
+    .buttons {
+        margin-top: 20px;
+    }
+
+    button {
+        background: #222;
+        border: none;
+        color: white;
+        padding: 10px 18px;
+        margin: 8px;
+        border-radius: 30px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 14px;
+        letter-spacing: 1px;
+    }
+
+    button:hover {
+        background: #ff4d6d;
+        transform: translateY(-3px);
+        box-shadow: 0 0 15px #ff4d6d;
+    }
+
+    .mode-switch {
+        margin-top: 20px;
+    }
+
+    .progress-ring {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 260px;
+        height: 260px;
+        border-radius: 50%;
+        border: 6px solid #333;
+    }
+
+    .progress-ring::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        border: 6px solid #ff4d6d;
+        clip-path: inset(0 0 100% 0);
+        transition: clip-path 1s linear;
+    }
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <div class="progress-ring" id="progressRing"></div>
+    <h1>Pomodoro</h1>
+    <div class="timer" id="timer">25:00</div>
+
+    <div class="buttons">
+        <button onclick="startTimer()">Start</button>
+        <button onclick="pauseTimer()">Pause</button>
+        <button onclick="resetTimer()">Reset</button>
+    </div>
+
+    <div class="mode-switch">
+        <button onclick="setMode('pomodoro')">Pomodoro</button>
+        <button onclick="setMode('short')">Short Break</button>
+        <button onclick="setMode('long')">Long Break</button>
+    </div>
+</div>
+
+<script>
+    let timer;
+    let totalSeconds = 1500;
+    let remainingSeconds = totalSeconds;
+    let isRunning = false;
+
+    const timerDisplay = document.getElementById("timer");
+    const progressRing = document.getElementById("progressRing");
+
+    function updateDisplay() {
+        let minutes = Math.floor(remainingSeconds / 60);
+        let seconds = remainingSeconds % 60;
+        timerDisplay.textContent =
+            (minutes < 10 ? "0" : "") + minutes + ":" +
+            (seconds < 10 ? "0" : "") + seconds;
+
+        timerDisplay.classList.add("animate");
+        setTimeout(() => timerDisplay.classList.remove("animate"), 200);
+
+        updateProgress();
+    }
+
+    function updateProgress() {
+        let progressPercent = (remainingSeconds / totalSeconds) * 100;
+        progressRing.style.setProperty('--progress', progressPercent);
+        progressRing.querySelector("::before");
+    }
+
+    function startTimer() {
+        if (isRunning) return;
+        isRunning = true;
+
+        timer = setInterval(() => {
+            if (remainingSeconds > 0) {
+                remainingSeconds--;
+                updateDisplay();
+            } else {
+                clearInterval(timer);
+                alert("Time's up!");
+                isRunning = false;
+            }
+        }, 1000);
+    }
+
+    function pauseTimer() {
+        clearInterval(timer);
+        isRunning = false;
+    }
+
+    function resetTimer() {
+        clearInterval(timer);
+        remainingSeconds = totalSeconds;
+        isRunning = false;
+        updateDisplay();
+    }
+
+    function setMode(mode) {
+        clearInterval(timer);
+        isRunning = false;
+
+        if (mode === "pomodoro") totalSeconds = 1500;
+        if (mode === "short") totalSeconds = 300;
+        if (mode === "long") totalSeconds = 900;
+
+        remainingSeconds = totalSeconds;
+        updateDisplay();
+    }
+
+    updateDisplay();
+</script>
+
+</body>
+</html>
